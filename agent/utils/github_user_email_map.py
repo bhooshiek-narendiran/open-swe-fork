@@ -5,6 +5,7 @@ Add entries here as:
 """
 
 GITHUB_USER_EMAIL_MAP: dict[str, str] = {
+    "bhooshiek-narendiran": "bhooshiek.narendiran@freshworks.com",
     "aran-yogesh": "yogesh.mahendran@langchain.dev",
     "AaryanPotdar": "aaryan.potdar@langchain.dev",
     "agola11": "ankush@langchain.dev",

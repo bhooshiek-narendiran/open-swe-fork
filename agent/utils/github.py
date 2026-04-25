@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import logging
 import shlex
 
@@ -107,6 +108,36 @@ def git_get_remote_url(sandbox_backend: SandboxBackendProtocol, repo_dir: str) -
     return result.output.strip()
 
 
+def configure_sandbox_git_credentials(
+    sandbox_backend: SandboxBackendProtocol, github_token: str
+) -> None:
+    """Store GitHub App token for HTTPS git in sandboxes without LangSmith proxy auth.
+
+    LangSmith sandboxes use header injection via the LangSmith API instead.
+    For Daytona, Modal, Runloop, local, etc., git uses the credential helper.
+    """
+    if not github_token.strip():
+        logger.warning("Skipping git credentials: empty GitHub token")
+        return
+    line = f"https://x-access-token:{github_token}@github.com\n"
+    b64 = base64.b64encode(line.encode()).decode()
+    cred_path = "$HOME/.git-credentials"
+    cmd = (
+        f"echo {shlex.quote(b64)} | base64 -d > {cred_path} && "
+        f"chmod 600 {cred_path} && "
+        "git config --global credential.helper store"
+    )
+    result = sandbox_backend.execute(cmd)
+    if result.exit_code != 0:
+        logger.warning(
+            "configure_sandbox_git_credentials failed: exit=%s output=%s",
+            result.exit_code,
+            (result.output or "")[:500],
+        )
+    else:
+        logger.info("Configured sandbox git credentials for GitHub HTTPS")
+
+
 def git_push(
     sandbox_backend: SandboxBackendProtocol,
     repo_dir: str,
@@ -114,8 +145,8 @@ def git_push(
 ) -> ExecuteResponse:
     """Push the branch to origin.
 
-    Authentication is handled by the sandbox proxy (configured at sandbox creation
-    time via the LangSmith proxy-config API), so no token is needed here.
+    Authentication: LangSmith sandboxes use the LangSmith proxy; other backends
+    use ``~/.git-credentials`` configured via ``configure_sandbox_git_credentials``.
     """
     safe_branch = shlex.quote(branch)
     return _run_git(sandbox_backend, repo_dir, f"git push origin {safe_branch}")

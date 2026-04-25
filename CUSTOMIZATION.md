@@ -49,6 +49,8 @@ Set the `SANDBOX_TYPE` environment variable to switch providers. Each provider h
 | `modal` | `agent/integrations/modal.py` | Modal credentials, `SANDBOX_TYPE="modal"` |
 | `local` | `agent/integrations/local.py` | None (no isolation — development only), `SANDBOX_TYPE="local"` |
 
+**GitHub and `git push`:** With **`langsmith`**, Git auth for `github.com` is injected via the LangSmith sandbox proxy. With **Daytona, Modal, Runloop, or `local`**, Open SWE writes the GitHub App **installation token** into `~/.git-credentials` inside the sandbox (and refreshes it on reuse) so HTTPS clone/push works. Your GitHub App still needs **Contents** and **Pull requests** (read/write) on the target repos.
+
 > **Warning**: `local` runs commands directly on your host with no sandboxing. Only use for local development with human-in-the-loop enabled.
 
 ### Adding a new sandbox provider

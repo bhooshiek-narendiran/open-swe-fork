@@ -318,6 +318,9 @@ Create a `.env` file in the project root. Below is the full list — only fill i
 ```bash
 # === LangSmith ===
 LANGSMITH_API_KEY_PROD=""              # From step 4a
+# Same key as LANGSMITH_API_KEY_PROD — LangSmith's tracing client reads these by default:
+LANGCHAIN_API_KEY=""
+LANGSMITH_API_KEY=""
 LANGCHAIN_TRACING_V2="true"
 LANGCHAIN_PROJECT=""                   # LangSmith project name for traces
 LANGSMITH_TENANT_ID_PROD=""           
@@ -367,10 +370,13 @@ SLACK_SIGNING_SECRET=""
 EXA_API_KEY=""                         # From https://dashboard.exa.ai
 
 # === Sandbox (optional) ===
+# Provider: langsmith (default), daytona, modal, runloop, local — see CUSTOMIZATION.md
+SANDBOX_TYPE=""                        # e.g. "langsmith" or "daytona"
 DEFAULT_SANDBOX_SNAPSHOT_ID=""         # Required when SANDBOX_TYPE=langsmith (see step 4c)
 DEFAULT_SANDBOX_SNAPSHOT_FS_CAPACITY_BYTES=""  # Root FS size in bytes (default: 32 GiB)
 DEFAULT_SANDBOX_VCPUS=""               # vCPUs per sandbox (default: 4)
 DEFAULT_SANDBOX_MEM_BYTES=""           # Memory in bytes per sandbox (default: 15 GiB)
+DAYTONA_API_KEY=""                     # Required when SANDBOX_TYPE=daytona (https://app.daytona.io/dashboard/keys)
 
 # === Token Encryption ===
 TOKEN_ENCRYPTION_KEY=""                # Generate with: openssl rand -base64 32
